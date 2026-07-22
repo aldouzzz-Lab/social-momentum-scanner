@@ -124,8 +124,18 @@ def load_latest(prefix):
     files = sorted(glob.glob(os.path.join(DATA_DIR, f"{prefix}_*.json")))
     if not files:
         return []
-    with open(files[-1], "r", encoding="utf-8") as f:
-        return json.load(f)
+    # A corrupt/half-written raw file (e.g. fetch interrupted by Ctrl-C or power
+    # loss) must not kill the script with a traceback — matching the "no traceback"
+    # discipline used for baseline.json below. Raw fetch files are regenerable, so
+    # we degrade to "no data" and tell the user how to recover.
+    latest = files[-1]
+    try:
+        with open(latest, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, OSError) as e:
+        print(f"! latest {prefix} file corrupt ({e}) — delete {os.path.basename(latest)} "
+              f"and re-run fetch_reddit.py.", file=sys.stderr)
+        return []
 
 
 def extract_tickers(text):
