@@ -1,0 +1,12 @@
+# Private tokens — never commit
+config.env
+
+# Generated data (regenerated every run)
+data/raw_*.json
+data/baseline.json
+data/briefing.md
+data/briefing.json
+
+# Python cache
+__pycache__/
+*.pyc
